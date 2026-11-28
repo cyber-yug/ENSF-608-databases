@@ -1,0 +1,25 @@
+route_id,route_number,route_name,route_status,mode_id,provider_id
+1,201,Red Line - Somerset - Bridlewood/Tuscany CTrain,Active,3,1
+2,202,Blue Line - Saddletowne/69 Street CTrain,Active,3,1
+3,MO,MAX Orange Brentwood/Saddletowne,Active,2,1
+4,MP,MAX Purple City Centre/East Hills,Active,2,1
+5,1,Bowness/Forest Lawn,Active,1,1
+6,7,Marda Loop,Active,1,1
+7,26,Sarcee Trail Crosstown,Active,1,1
+8,53,Brentwood Station/Greenwood,Active,1,1
+9,58,Erin Woods/44 St SE,Active,1,1
+10,59,Savanna,Active,1,1
+11,65,Market Mall/Downtown West,Active,1,1
+12,74,Tuscany,Active,1,1
+13,75,Somerset - Mahogany,Active,1,1
+14,79,Cranston / Mahogany,Active,1,1
+15,90,Bridgeland/University of Calgary,Active,1,1
+16,104,Sunnyside/University of Calgary,Active,1,1
+17,115,Symons Valley Parkway,Active,1,1
+18,124,Evanston,Active,1,1
+19,128,East Skyview Ranch / Redstone,Active,1,1
+20,136,Corner Meadows / Cornerbrook,Active,1,1
+21,155,West Dover/Forest Lawn,Active,1,1
+22,159,Saddlebrook,Active,1,1
+23,422,Dalhousie/Montgomery,Active,1,1
+24,GL,Green Line (planned CTrain),Planned,3,1

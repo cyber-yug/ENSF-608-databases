@@ -1,0 +1,69 @@
+--- a/src/database/schema/00_create_database.sql
++++ b/src/database/schema/00_create_database.sql
+@@ -1,11 +1,19 @@
+ /* =====================================================================
+-   ITPMS -- create the PostgreSQL database (run ONCE, before the baseline)
++   ITPMS -- create an empty LOCAL database (run ONCE, before the baseline)
+ 
++   LOCAL ONLY. On Neon the database neondb already exists and already has
++   the tables: never run this file or the baseline there.
++
++   The database must be called neondb, the same name as on Neon, because
++   the baseline checks the name and stops if it is anything else.
++   (2026-11-12, Yug: this file used to create a database called ITPMS,
++   which the baseline then refused.)
++
+    CREATE DATABASE cannot run inside a transaction, and a script cannot
+    switch databases on its own, so this is a separate step.
+ 
+    psql:    psql -U postgres -f 00_create_database.sql
+-   pgAdmin: right-click Databases > Create > Database..., name it itpms
++   pgAdmin: right-click Databases > Create > Database..., name it neondb
+             (or run this statement in a Query Tool connected to "postgres")
+    ===================================================================== */
+-CREATE DATABASE ITPMS;
++CREATE DATABASE neondb;
+--- a/src/database/schema/README.md
++++ b/src/database/schema/README.md
+@@ -1,3 +1,11 @@
+-## How to use files in your local server?
++## How to use the files in this folder
+ 
+-Run `00_create_datase.sql` in you PostgreSQL to create the database. Then, run the `baseline_from_sqlserver.sql` to create the schema.
++These two files build version 1 of the database (the 34 tables) on **your own PostgreSQL**. They are not for Neon: the shared database `neondb` already exists there and already has the tables.
++
++1. Run `00_create_database.sql` while connected to the `postgres` database. It creates an empty local database called `neondb`. (You can also create it in pgAdmin: right-click Databases > Create > Database..., name it `neondb`.)
++2. Open a Query Tool on that new local `neondb` and run `baseline_from_sqlserver.sql`. It creates the 34 tables in `public` and the log table `meta.schema_history`, and records version 1.
++3. Then run the `V` files from `../migrations/` in number order.
++
++The local database has to be called `neondb` because the baseline checks the name.
++
++Which file to use in which situation is explained in `../migrations/README.md` (fresh local database, the existing Neon database, and future changes).
+--- a/src/database/schema/baseline_from_sqlserver.sql
++++ b/src/database/schema/baseline_from_sqlserver.sql
+@@ -615,10 +615,22 @@
+ DO $$
+ DECLARE n int;
+ BEGIN
++    -- 2026-11-12 (Yug): count only the 34 ITPMS tables, by name. PostGIS keeps its own table
++    -- spatial_ref_sys in public and Gautam's schema_migrations can be there too. They are not
++    -- application tables, so they are not counted. This replaces the temporary solution of
++    -- counting every table in public. The tables themselves are not changed.
+     SELECT count(*) INTO n FROM information_schema.tables
+-    WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
+-    IF n <> 34 THEN -- the total DB tables should be 34, not including the infra tables. Here I modified the number to match the two infra tables Guatam provided. THIS IS A TEMPORARY SOLUTION!!!
+-        RAISE EXCEPTION 'Post-check failed: expected 34 tables in public, found %.', n;
++    WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
++      AND table_name IN (
++          'app_user', 'employee', 'rider', 'rider_accessibility_need', 'planner', 'inspector',
++          'maintenance_worker', 'community', 'demographic', 'transport_mode', 'postal_area',
++          'provider', 'route', 'stop', 'route_serves_stop', 'community_route_stop', 'schedule',
++          'vehicle', 'trip', 'feature_type', 'vehicle_feature', 'stop_feature', 'incident_report',
++          'inspection', 'inspection_incident', 'inspection_note', 'maintenance_order',
++          'inspection_finding', 'planning_proposal', 'evaluation', 'evaluation_comment',
++          'proposal_community', 'proposal_route', 'proposal_route_stop');
++    IF n <> 34 THEN
++        RAISE EXCEPTION 'Post-check failed: expected the 34 ITPMS tables in public, found % of them.', n;
+     END IF;
+ END $$;
+ 

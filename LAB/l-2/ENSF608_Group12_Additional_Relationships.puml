@@ -1,0 +1,73 @@
+@startuml
+title ENSF 608 - Four Proposed Additional Relationships
+left to right direction
+skinparam linetype ortho
+skinparam shadowing false
+hide circle
+
+entity "TRIP" as TRIP {
+  * trip_id : INT <<PK>>
+}
+entity "ROUTE_STOP" as ROUTE_STOP {
+  * stop_id : INT <<PK>>
+}
+entity "TRIP_STOP_ARRIVAL" as TRIP_STOP_ARRIVAL {
+  * trip_id : INT <<PK, FK>>
+  * stop_sequence : INT <<PK>>
+  --
+  stop_id : INT <<FK>>
+  scheduled_arrival : DATETIME
+  actual_arrival : DATETIME
+}
+entity "OPERATOR" as OPERATOR {
+  * operator_id : INT <<PK>>
+}
+entity "EMPLOYEE" as EMPLOYEE {
+  * user_id : INT <<PK, FK>>
+  employee_number : VARCHAR(30)
+  operator_id : INT <<FK, NEW>>
+}
+entity "PLANNING_PROPOSAL" as PLANNING_PROPOSAL {
+  * proposal_id : INT <<PK>>
+}
+entity "INCIDENT_REPORT" as INCIDENT_REPORT {
+  * incident_id : INT <<PK>>
+}
+entity "PROPOSAL_INCIDENT_REPORT" as PROPOSAL_INCIDENT_REPORT {
+  * proposal_id : INT <<PK, FK>>
+  * incident_id : INT <<PK, FK>>
+}
+entity "INSPECTION_FINDING" as INSPECTION_FINDING {
+  * inspection_id : INT <<PK, FK>>
+  * finding_number : INT <<PK>>
+}
+entity "FINDING_INCIDENT_REPORT" as FINDING_INCIDENT_REPORT {
+  * inspection_id : INT <<PK, FK>>
+  * finding_number : INT <<PK, FK>>
+  * incident_id : INT <<PK, FK>>
+}
+
+' A. Trip VISITS RouteStop (M:N via a visit table)
+TRIP ||--o{ TRIP_STOP_ARRIVAL : has visits
+ROUTE_STOP ||--o{ TRIP_STOP_ARRIVAL : visited at
+
+' B. Operator EMPLOYS Employee (1:N; employee may have 0..1 operator)
+OPERATOR o|--o{ EMPLOYEE : employs
+
+' C. PlanningProposal ADDRESSES IncidentReport (M:N)
+PLANNING_PROPOSAL ||--o{ PROPOSAL_INCIDENT_REPORT : addresses
+INCIDENT_REPORT ||--o{ PROPOSAL_INCIDENT_REPORT : addressed by
+
+' D. InspectionFinding CONFIRMS IncidentReport (M:N)
+INSPECTION_FINDING ||--o{ FINDING_INCIDENT_REPORT : confirms
+INCIDENT_REPORT ||--o{ FINDING_INCIDENT_REPORT : confirmed by
+
+note bottom of TRIP_STOP_ARRIVAL
+  PK (trip_id, stop_sequence).
+  FKs: trip_id -> TRIP; stop_id -> ROUTE_STOP.
+end note
+note bottom of FINDING_INCIDENT_REPORT
+  Composite FK (inspection_id, finding_number)
+  -> INSPECTION_FINDING(inspection_id, finding_number).
+end note
+@enduml

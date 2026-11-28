@@ -1,0 +1,329 @@
+@startuml
+title ENSF 608 - Group 12 | Logical Relational Model - Original 31 Tables
+left to right direction
+hide circle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 40
+skinparam entity {
+  BackgroundColor #FAFCFF
+  BorderColor #3B5367
+  FontSize 11
+}
+skinparam ArrowFontSize 10
+
+' Exactly 31 tables from logical model.pdf; no suggested extensions
+' The PDF spells DERMOGRAPHIC exactly this way; source spelling is retained.
+' PK and FK roles shown inline. Composite FK constraints are described in notes below.
+' Note: minimum participation in the PDF is unspecified; optional ends are proposed.
+
+package "01. Users and specializations" {
+  entity "USER" as USER {
+    * user_id : INT <<PK>>
+      first_name : VARCHAR(50)
+      last_name : VARCHAR(50)
+      email : VARCHAR(100)
+      phone : VARCHAR(20)
+      registered_at : DATETIME
+      password : VARCHAR(255)
+  }
+  entity "EMPLOYEE" as EMPLOYEE {
+    * user_id : INT <<PK, FK>>
+      employee_number : VARCHAR(30)
+  }
+  entity "RIDER" as RIDER {
+    * user_id : INT <<PK, FK>>
+      display_name : VARCHAR(100)
+  }
+  entity "RIDER_ACCESSIBILITY_NEED" as RIDER_ACCESSIBILITY_NEED {
+    * rider_id : INT <<PK, FK>>
+    * accessibility_need : VARCHAR(100) <<PK>>
+  }
+  entity "PLANNER" as PLANNER {
+    * user_id : INT <<PK, FK>>
+      planning_department : VARCHAR(100)
+  }
+  entity "INSPECTOR" as INSPECTOR {
+    * user_id : INT <<PK, FK>>
+      certification_number : VARCHAR(50)
+      certification_expiry : DATE
+  }
+  entity "STAFF" as STAFF {
+    * user_id : INT <<PK, FK>>
+      job_title : VARCHAR(100)
+  }
+}
+
+package "02. Communities and population" {
+  entity "COMMUNITY" as COMMUNITY {
+    * community_id : INT <<PK>>
+      community_name : VARCHAR(100)
+      description : VARCHAR(255)
+      area : DECIMAL(12,2)
+      latitude : DECIMAL(10,7)
+      longitude : DECIMAL(10,7)
+  }
+  entity "DERMOGRAPHIC" as DERMOGRAPHIC {
+    * community_id : INT <<PK, FK>>
+    * age_group : VARCHAR(30) <<PK>>
+    * sex : VARCHAR(20) <<PK>>
+    * disability_status : VARCHAR(30) <<PK>>
+      population_count : INT
+  }
+  entity "COMMUNITY_ROUTE_STOP" as COMMUNITY_ROUTE_STOP {
+    * community_id : INT <<PK, FK>>
+    * stop_id : INT <<PK, FK>>
+      walking_distance : DECIMAL(10,2)
+  }
+}
+
+package "03. Transit network" {
+  entity "TRANSPORT_MODE" as TRANSPORT_MODE {
+    * mode_id : INT <<PK>>
+      mode_name : VARCHAR(50)
+      capacity_class : VARCHAR(30)
+  }
+  entity "OPERATOR" as OPERATOR {
+    * operator_id : INT <<PK>>
+      operator_name : VARCHAR(100)
+      contact_email : VARCHAR(100)
+      contact_phone : VARCHAR(20)
+      street : VARCHAR(100)
+      city : VARCHAR(50)
+      province : VARCHAR(50)
+      postal_code : VARCHAR(15)
+  }
+  entity "ROUTE" as ROUTE {
+    * route_id : INT <<PK>>
+      route_number : VARCHAR(20)
+      route_name : VARCHAR(100)
+      route_status : VARCHAR(30)
+      mode_id : INT <<FK>>
+      operator_id : INT <<FK>>
+  }
+  entity "ROUTE_STOP" as ROUTE_STOP {
+    * stop_id : INT <<PK>>
+      stop_code : VARCHAR(30)
+      stop_name : VARCHAR(100)
+      stop_type : VARCHAR(30)
+      latitude : DECIMAL(10,7)
+      longitude : DECIMAL(10,7)
+  }
+  entity "ROUTE_SERVES_STOP" as ROUTE_SERVES_STOP {
+    * route_id : INT <<PK, FK>>
+    * stop_id : INT <<PK, FK>>
+      stop_sequence : INT
+  }
+}
+
+package "04. Timetables and trips" {
+  entity "SERVICE_SCHEDULE" as SERVICE_SCHEDULE {
+    * schedule_id : INT <<PK>>
+      day_type : VARCHAR(30)
+      frequency : INT
+      start_time : TIME
+      end_time : TIME
+      effective_start : DATE
+      effective_end : DATE
+      route_id : INT <<FK>>
+  }
+  entity "TRIP" as TRIP {
+    * trip_id : INT <<PK>>
+      service_date : DATE
+      trip_status : VARCHAR(30)
+      scheduled_departure : DATETIME
+      scheduled_arrival : DATETIME
+      actual_departure : DATETIME
+      actual_arrival : DATETIME
+      passenger_count : INT
+      schedule_id : INT <<FK>>
+      vehicle_id : INT <<FK>>
+  }
+}
+
+package "05. Vehicles" {
+  entity "VEHICLE" as VEHICLE {
+    * vehicle_id : INT <<PK>>
+      fleet_number : VARCHAR(30)
+      model_year : INT
+      fuel_type : VARCHAR(30)
+      vehicle_status : VARCHAR(30)
+      vehicle_type : VARCHAR(50)
+      seating_capacity : INT
+      standing_capacity : INT
+      operator_id : INT <<FK>>
+      mode_id : INT <<FK>>
+  }
+  entity "VEHICLE_ACCESSIBILITY_FEATURE" as VEHICLE_ACCESSIBILITY_FEATURE {
+    * vehicle_id : INT <<PK, FK>>
+    * accessibility_feature : VARCHAR(100) <<PK>>
+  }
+}
+
+package "06. Safety and maintenance" {
+  entity "STOP_FEATURE" as STOP_FEATURE {
+    * stop_id : INT <<PK, FK>>
+    * feature_type : VARCHAR(50) <<PK>>
+    * feature_name : VARCHAR(100) <<PK>>
+      condition : VARCHAR(30)
+      last_updated : DATETIME
+  }
+  entity "INSPECTION" as INSPECTION {
+    * inspection_id : INT <<PK>>
+      inspection_date : DATETIME
+      inspection_type : VARCHAR(50)
+      overall_condition : VARCHAR(50)
+      inspector_id : INT <<FK>>
+      stop_id : INT <<FK>>
+  }
+  entity "INSPECTION_NOTE" as INSPECTION_NOTE {
+    * inspection_id : INT <<PK, FK>>
+    * note : VARCHAR(500) <<PK>>
+  }
+  entity "INSPECTION_FINDING" as INSPECTION_FINDING {
+    * inspection_id : INT <<PK, FK>>
+    * finding_number : INT <<PK>>
+      description : VARCHAR(500)
+      severity : VARCHAR(20)
+      finding_status : VARCHAR(30)
+      feature_stop_id : INT <<FK composite>>
+      feature_type : VARCHAR(50) <<FK composite>>
+      feature_name : VARCHAR(100) <<FK composite>>
+  }
+  entity "INCIDENT_REPORT" as INCIDENT_REPORT {
+    * incident_id : INT <<PK>>
+      incident_category : VARCHAR(50)
+      reported_at : DATETIME
+      description : VARCHAR(500)
+      report_status : VARCHAR(30)
+      rider_id : INT <<FK>>
+      stop_id : INT <<FK>>
+      trip_id : INT <<FK>>
+      route_id : INT <<FK>>
+  }
+  entity "MAINTENANCE_ORDER" as MAINTENANCE_ORDER {
+    * order_id : INT <<PK>>
+      order_date : DATETIME
+      description : VARCHAR(500)
+      priority : VARCHAR(20)
+      order_status : VARCHAR(30)
+      date_completed : DATETIME
+      incident_id : INT <<FK>>
+      inspection_id : INT <<FK composite>>
+      finding_number : INT <<FK composite>>
+      stop_id : INT <<FK>>
+      vehicle_id : INT <<FK>>
+      staff_id : INT <<FK>>
+  }
+}
+
+package "07. Planning and evaluation" {
+  entity "PLANNING_PROPOSAL" as PLANNING_PROPOSAL {
+    * proposal_id : INT <<PK>>
+      title : VARCHAR(150)
+      description : VARCHAR(500)
+      proposal_type : VARCHAR(50)
+      proposed_date : DATE
+      proposal_status : VARCHAR(30)
+      planner_id : INT <<FK>>
+  }
+  entity "EVALUATION" as EVALUATION {
+    * evaluation_id : INT <<PK>>
+      evaluation_date : DATE
+      accessibility_score : DECIMAL(10,2)
+      estimated_cost : DECIMAL(14,2)
+      evaluation_result : VARCHAR(100)
+      proposal_id : INT <<FK>>
+      planner_id : INT <<FK>>
+  }
+  entity "EVALUATION_COMMENT" as EVALUATION_COMMENT {
+    * evaluation_id : INT <<PK, FK>>
+    * comment : VARCHAR(500) <<PK>>
+  }
+  entity "PROPOSAL_COMMUNITY" as PROPOSAL_COMMUNITY {
+    * proposal_id : INT <<PK, FK>>
+    * community_id : INT <<PK, FK>>
+  }
+  entity "PROPOSAL_ROUTE" as PROPOSAL_ROUTE {
+    * proposal_id : INT <<PK, FK>>
+    * route_id : INT <<PK, FK>>
+  }
+  entity "PROPOSAL_ROUTE_STOP" as PROPOSAL_ROUTE_STOP {
+    * proposal_id : INT <<PK, FK>>
+    * stop_id : INT <<PK, FK>>
+  }
+}
+
+' Relationship cardinalities: || exactly 1; o| zero-or-one; o{ zero-to-many
+
+USER ||--o| EMPLOYEE : is-a
+USER ||--o| RIDER : is-a
+EMPLOYEE ||--o| PLANNER : is-a
+EMPLOYEE ||--o| INSPECTOR : is-a
+EMPLOYEE ||--o| STAFF : is-a
+RIDER ||--o{ RIDER_ACCESSIBILITY_NEED : has needs
+COMMUNITY ||--o{ DERMOGRAPHIC : has groups
+COMMUNITY ||--o{ COMMUNITY_ROUTE_STOP : access distance
+ROUTE_STOP ||--o{ COMMUNITY_ROUTE_STOP : access distance
+TRANSPORT_MODE ||--o{ ROUTE : classifies
+OPERATOR ||--o{ ROUTE : operates
+ROUTE ||--o{ ROUTE_SERVES_STOP : serves
+ROUTE_STOP ||--o{ ROUTE_SERVES_STOP : served by
+ROUTE ||--o{ SERVICE_SCHEDULE : has schedules
+SERVICE_SCHEDULE ||--o{ TRIP : defines trips
+OPERATOR ||--o{ VEHICLE : owns
+TRANSPORT_MODE ||--o{ VEHICLE : vehicle mode
+VEHICLE o|--o{ TRIP : assigned to
+VEHICLE ||--o{ VEHICLE_ACCESSIBILITY_FEATURE : supports
+ROUTE_STOP ||--o{ STOP_FEATURE : has features
+ROUTE_STOP ||--o{ INSPECTION : inspected at
+INSPECTOR ||--o{ INSPECTION : conducts
+INSPECTION ||--o{ INSPECTION_NOTE : has notes
+INSPECTION ||--o{ INSPECTION_FINDING : produces
+STOP_FEATURE o|--o{ INSPECTION_FINDING : finding concerns
+RIDER ||--o{ INCIDENT_REPORT : submits
+ROUTE_STOP o|--o{ INCIDENT_REPORT : reported at
+ROUTE o|--o{ INCIDENT_REPORT : reported for
+TRIP o|--o{ INCIDENT_REPORT : reported on
+INCIDENT_REPORT o|--o{ MAINTENANCE_ORDER : may lead to
+INSPECTION_FINDING o|--o| MAINTENANCE_ORDER : may trigger 1:1
+ROUTE_STOP o|--o{ MAINTENANCE_ORDER : stop repair
+VEHICLE o|--o{ MAINTENANCE_ORDER : vehicle repair
+STAFF o|--o{ MAINTENANCE_ORDER : assigned to
+PLANNER ||--o{ PLANNING_PROPOSAL : creates
+PLANNER ||--o{ EVALUATION : performs
+PLANNING_PROPOSAL ||--o{ EVALUATION : evaluated by
+EVALUATION ||--o{ EVALUATION_COMMENT : has comments
+PLANNING_PROPOSAL ||--o{ PROPOSAL_COMMUNITY : targets
+COMMUNITY ||--o{ PROPOSAL_COMMUNITY : targeted by
+PLANNING_PROPOSAL ||--o{ PROPOSAL_ROUTE : affects
+ROUTE ||--o{ PROPOSAL_ROUTE : affected by
+PLANNING_PROPOSAL ||--o{ PROPOSAL_ROUTE_STOP : affects
+ROUTE_STOP ||--o{ PROPOSAL_ROUTE_STOP : affected by
+
+note bottom of INSPECTION_FINDING
+  Composite FK (feature_stop_id, feature_type, feature_name) -> STOP_FEATURE.
+  PK (inspection_id, finding_number).
+end note
+note bottom of MAINTENANCE_ORDER
+  Composite FK (inspection_id, finding_number) -> INSPECTION_FINDING.
+  PDF specifies at most one order per finding (1:1).
+  UNIQUE(inspection_id, finding_number) implements this.
+end note
+
+note bottom of DERMOGRAPHIC
+  PDF spelling retained; provisional composite PK.
+end note
+note bottom of STOP_FEATURE
+  Provisional composite PK from source PDF.
+end note
+
+legend bottom
+  * prefix = column in primary key
+  FK = foreign key
+  Exactly 31 source PDF tables.
+  0..1 / 0..N minimum cardinalities are assumptions pending team confirmation.
+endlegend
+@enduml

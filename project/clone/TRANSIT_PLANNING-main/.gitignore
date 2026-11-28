@@ -1,0 +1,5 @@
+.DS_Store
+calgary_gtfs.zip
+calgary_gtfs/
+regen_test/
+__pycache__/

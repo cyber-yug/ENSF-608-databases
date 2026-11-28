@@ -1,0 +1,189 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}</style><style>:root{color-scheme:light dark;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}}:root[data-theme="dark"]{color-scheme:dark;--md-bg:#0d0d0d;--md-text:rgba(255,255,255,.85);--md-muted:rgba(255,255,255,.6);--md-fill:rgba(255,255,255,.06);--md-fill-strong:rgba(255,255,255,.09);--md-rule:rgba(255,255,255,.14);--md-rule-strong:rgba(255,255,255,.22);--md-link:hsl(210 100% 72%)}:root[data-theme="light"]{color-scheme:light}@media print{:root,:root[data-theme="dark"]{color-scheme:light;--md-bg:#fff;--md-text:rgba(0,0,0,.8);--md-muted:rgba(0,0,0,.6);--md-fill:rgba(0,0,0,.04);--md-fill-strong:rgba(0,0,0,.06);--md-rule:rgba(0,0,0,.1);--md-rule-strong:rgba(0,0,0,.16);--md-link:hsl(210 100% 45%)}}body{background:var(--md-bg);color:var(--md-text);max-width:720px;margin:0 auto;padding:32px;display:flex;flex-direction:column;gap:10px;font:14px/1.55 -apple-system,BlinkMacSystemFont,'SF Pro','Segoe UI',sans-serif;overflow-wrap:break-word}body>:first-child{margin-top:0}h1,h2,h3,h4,h5,h6{margin:6px 0 0;line-height:1.25;font-weight:600;text-wrap:balance}h1{font-size:1.35em}h2{font-size:1.15em;color:var(--md-muted)}h3,h4,h5,h6{font-size:1em}p,ul,ol,blockquote,table,pre,hr{margin:0}strong{font-weight:600}a{color:var(--md-link);text-decoration:none}a:hover{text-decoration:underline}ul,ol{display:flex;flex-direction:column;gap:6px;padding-left:22px}ul{list-style:disc}ol{list-style:decimal}:is(li,td,th)>*+:is(p,ul,ol,blockquote){margin-top:6px}blockquote{display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--md-rule);padding-left:10px;color:var(--md-muted)}:not(pre)>code{background:var(--md-fill);padding:1px 3px;border-radius:4px;font:.92em 'SF Mono',ui-monospace,Menlo,Consolas,monospace}a>code{background:none;color:inherit}pre{background:var(--md-fill);padding:10px 12px;border-radius:6px;overflow-x:auto;font:12px/1.5 'SF Mono',ui-monospace,Menlo,Consolas,monospace;margin-block:4px}pre code{background:none;padding:0;font:inherit}table{width:100%;border-collapse:separate;border-spacing:2px;font:inherit}th,td{padding:6px 8px;border-radius:3px;text-align:left;vertical-align:top}th{background:var(--md-fill-strong);font-weight:600}td{background:var(--md-fill)}:is(th,td) :not(pre)>code{background:transparent}hr{border:0;border-top:1px solid var(--md-rule-strong);margin-block:10px}img{max-width:100%;height:auto;border-radius:4px}</style>
+</head><body>
+<h1>ENSF 608 — Study Guide I (&quot;Vocabularing&quot;) — Fully Worked Answers</h1>
+<h3>Plus a Parallel Practice Scenario in the Exact Same Question Format</h3>
+<p>Your professor's study guide tests the same handful of underlying judgments through a specific scenario. If he changes the app, changes the attribute names, or flips a detail (multivalued → composite, disjoint → overlapping), the <em>reasoning</em> below is what still applies. So for every question: the answer, then <strong>why</strong>, then a note on what to watch for if he twists it.</p>
+<hr>
+<hr>
+<h1>PART 1 — Vocabularing: Full Answer Key With Reasoning</h1>
+<h2>Q1. Define Two Entities (format required)</h2>
+<p>The system description gives you two very clean, separately-identified concepts: the <strong>account/person</strong> data and the <strong>daily challenge</strong> data. Notice the text explicitly says <em>&quot;The date uniquely identifies that daily challenge&quot;</em> — that's your professor handing you a key attribute directly in the prose. Always scan for phrases like &quot;uniquely identifies,&quot; &quot;unique,&quot; or &quot;unique code&quot; — that's the signal for a Primary Key.</p>
+<pre><code>PERSON (PersonID, Email, PasswordHash, CreatedAt, AccountStatus)
+    PersonID     -&gt; int, primary key
+    Email        -&gt; varchar(100)
+    PasswordHash -&gt; varchar(255)
+    CreatedAt    -&gt; datetime
+    AccountStatus -&gt; varchar(10)   -- &#39;active&#39; or &#39;blocked&#39;
+
+DAILYCHALLENGE (ChallengeDate, SecretWord, Clue, ReleaseTime, ClosingTime)
+    ChallengeDate -&gt; date, primary key
+    SecretWord    -&gt; varchar(50)
+    Clue          -&gt; varchar(255)
+    ReleaseTime   -&gt; datetime
+    ClosingTime   -&gt; datetime
+</code></pre>
+<p><strong>Watch for:</strong> If he changes the scenario, find the entity whose identifier is described in words like &quot;the system keeps a unique internal code for each X&quot; or &quot;X uniquely identifies Y&quot; — that phrase is always pointing you straight at the Primary Key. <em>(Lecture 6, Primary Keys)</em></p>
+<hr>
+<h2>Q2. Storing Age Directly Instead of Calculating It</h2>
+<p><strong>Answer: B</strong> — It introduces redundancy and may lead to inconsistent data if not updated.</p>
+<p><strong>Why:</strong> Age changes every year, but Date of Birth never does. If you store Age as a plain field, it becomes wrong the day after the person's birthday unless something remembers to update it — this is <em>exactly</em> the &quot;avoid inconsistency&quot; reasoning behind Derived Attributes from Lecture 4. A is wrong because stored age would NOT stay accurate — that's the whole problem. C is a trap: performance is not the deciding factor here, correctness is (also, storing it doesn't meaningfully improve performance in any way described). D is nonsense — you'd still need to store Date of Birth regardless.</p>
+<p><strong>Watch for:</strong> Any question describing &quot;a value shown in the app that is calculated from another stored field&quot; (a total, a duration, a count, an age) is testing the <strong>derived attribute</strong> concept, and the &quot;wrong&quot; MCQ answer will almost always be the one that says storing it directly is fine or improves accuracy.</p>
+<hr>
+<h2>Q3. Relationships for Guess → Player and Guess → DailyChallenge</h2>
+<p><strong>Answer: D</strong> — Player has a one-to-many relationship with Guess, while DailyChallenge has a one-to-many relationship with Guess.</p>
+<p><strong>Why:</strong> Read the sentence literally: <em>&quot;each Guess is submitted by one Player and belongs to one DailyChallenge.&quot;</em> That means, from Guess's side, it points to exactly one Player and exactly one DailyChallenge — but a single Player clearly submits many Guesses over time (across many days and attempts), and a single DailyChallenge clearly has many Guesses submitted against it (by many different players, and up to five attempts each). Both relationships are therefore 1:N, with Guess sitting on the &quot;many&quot; side of both.</p>
+<p><strong>Watch for:</strong> The trap answers (A, B, C) each get exactly one direction backwards or invent a relationship (like Player–DailyChallenge) that was never actually stated. Always re-read the sentence and ask, separately for each pair of entities: &quot;from this entity's perspective, how many of the other entity can it point to?&quot; <em>(Lecture 4, Cardinality)</em></p>
+<hr>
+<h2>Q4. Missing Foreign Key → Guesses Appear for Nonexistent Days</h2>
+<p><strong>Answer: A</strong> — Referential integrity violation between Guess and DailyChallenge.</p>
+<p><strong>Why:</strong> Referential integrity (Lecture 6) is specifically the rule that a foreign key value must point to something that actually exists in the referenced table. Without the FK properly declared and enforced, nothing stops a Guess row from referencing a ChallengeDate that was never created — exactly the symptom described. B, C, and D are all real database concepts, but none of them describe <em>this</em> symptom: there's no deletion happening, no transitive dependency between non-key attributes, and no multivalued dependency being described.</p>
+<p><strong>Watch for:</strong> Any scenario where &quot;a value in one table doesn't match anything in the table it's supposed to reference&quot; is a referential integrity problem — regardless of which two entities are involved. This is Lecture 6's fourth integrity type (Reference).</p>
+<hr>
+<h2>Q5. Why PlayerID + ChallengeDate + AttemptNumber Is a Composite Key</h2>
+<p><strong>Answer: A</strong> — Because multiple attributes together uniquely identify a record.</p>
+<p><strong>Why:</strong> This is the literal definition from Lecture 6 — no single one of those three attributes is unique alone (many players exist, many dates exist, and attempt numbers 1–5 repeat across every player/day), but the <em>combination</em> of all three together identifies exactly one Guess row. B is wrong because being a composite key has nothing to do with including a foreign key or derived attribute (though it's true PlayerID and ChallengeDate are also foreign keys here — that's a separate fact, not the reason it's composite). C and D are simply false statements.</p>
+<p><strong>Watch for:</strong> If he changes which three (or two) attributes form the key, the test is always the same: can any single attribute alone guarantee uniqueness? If no single one can, but a specific combination can, that combination is your composite key.</p>
+<hr>
+<h2>Q6. Admins Who Are Both Player and ContentReviewer Simultaneously</h2>
+<p><strong>Answer: D</strong> — Overlapping specialization, since one user can belong to multiple sub-entities simultaneously.</p>
+<p><strong>Why:</strong> This is a direct, word-for-word match to Lecture 5's Overlapping definition: an entity instance can belong to more than one subtype at the same time. A is the opposite (Disjoint means exactly one at a time — which contradicts the &quot;more than one role at the same time&quot; statement). B (Generalization) describes going from specific entities <em>up</em> to a shared supertype, not describing how instances relate to multiple subtypes. C is irrelevant — nothing here suggests any role's identity depends on User for existence in the weak-entity sense.</p>
+<p><strong>Watch for:</strong> The giveaway phrase is always some version of &quot;can be both X and Y at the same time&quot; or &quot;simultaneously&quot; — that's Overlapping, every time, regardless of which roles are named.</p>
+<hr>
+<h2>Q7. Mapping the Composite Location Attribute to the Logical Model</h2>
+<p><strong>Answer: C</strong> — Replace Location with separate City, Province, and Country fields in the Profile table.</p>
+<p><strong>Why:</strong> This is Lecture 7, Step 4's rule for composite attributes exactly: flatten a composite attribute into its individual component fields directly on the same table — no new table needed (that's only for multivalued attributes). A defeats the entire purpose of having identified it as composite in the first place (you'd lose the ability to query/filter by City alone). B is wrong — the components are absolutely still needed, just restructured. D confuses composite with <em>derived</em> — composite attributes are not &quot;calculated,&quot; they're just split into meaningful stored parts.</p>
+<p><strong>Watch for:</strong> Any attribute described as &quot;made up of parts&quot; or &quot;split into X, Y, Z&quot; that gets asked about at the <em>logical model</em> stage is testing this exact rule: composite → flatten into separate columns on the same table.</p>
+<hr>
+<h2>Q8. Email Being Unique But Not the Chosen Primary Key</h2>
+<p><strong>Answer: A</strong> — It is a candidate key because it can uniquely identify an entity but is not the primary key.</p>
+<p><strong>Why:</strong> This is the textbook definition from Lecture 6 — an attribute that <em>could</em> serve as the Primary Key (satisfies uniqueness) but wasn't the one chosen. B invents a relationship to a separate &quot;Profile entity&quot; that isn't what's being described here (Email belongs to Player itself, not a link to another table). C is wrong — nothing suggests Email needs to be combined with Player_ID to be unique; it's unique on its own. D is a trap — the question never asks which one is &quot;better,&quot; only what Email <em>is</em>, given that Player_ID was already chosen.</p>
+<p><strong>Watch for:</strong> Whenever a question describes &quot;Attribute X is also unique, but Attribute Y was chosen as the Primary Key,&quot; the answer is Candidate Key, full stop — don't be pulled into debating which one <em>should</em> have been chosen.</p>
+<hr>
+<h2>Q9. Restricting PreferredLanguage to a Specific Set of Values</h2>
+<p><strong>Answer: D</strong> — Definition of the domain and semantics to constrain values.</p>
+<p><strong>Why:</strong> This is Lecture 6, Section 5 exactly — domain has two parts: the data type (<code>VARCHAR(20)</code>) and the semantics (the real-world meaning/restriction — here, &quot;must be one of English, French, or Spanish&quot;). A is wrong — no other table is being referenced, so there's no foreign key/reference relationship involved. B sounds plausible (1NF/atomicity is a real concept) but it's not what's being tested here — atomicity is about not storing multiple values in one field, not about restricting which values are valid. C is irrelevant — nothing about generalization (grouping entities into a supertype) applies to a single attribute's allowed values.</p>
+<p><strong>Watch for:</strong> Any question about restricting an attribute to a specific type + a specific allowed set of values (an enum-like list, a numeric range, a required format) is testing <strong>Domain and Semantics</strong>, not integrity types, not normalization.</p>
+<hr>
+<h2>Q10. Mapping the M:N Relationship Between Player and DailyChallenge</h2>
+<p><strong>Answer: D</strong> — Create a separate table containing the primary keys of Player and DailyChallenge as foreign keys.</p>
+<p><strong>Why:</strong> &quot;A Player can participate in many DailyChallenges, and each DailyChallenge can have many Players&quot; is the definition of Many-to-Many — and Lecture 7's rule is absolute here: M:N <strong>always</strong> gets a new junction table with FKs to both entities. A and C each try to force this onto one side only, which fails because neither side has a single &quot;one&quot; to attach a foreign key to. B (merging into one table) would create massive redundancy and doesn't reflect that Player and DailyChallenge are two genuinely separate, independently-existing entities.</p>
+<p><strong>Watch for:</strong> The phrase &quot;many X can have many Y, and many Y can have many X&quot; (said in either order) is always M:N — and the mapping answer is always &quot;new table with both primary keys as foreign keys,&quot; never a modification to either existing table.</p>
+<hr>
+<h2>Q11. Diagram Critique — PROFILE Entity</h2>
+<p>The diagram shows <code>PROFILE</code> connected to three ovals: <code>FirstName</code>, <code>DateOfBirth</code>, and <code>PreferredLanguage</code> — with a fourth oval, <code>English</code>, branching off of <code>PreferredLanguage</code>.</p>
+<p><strong>Problem 1 — PreferredLanguage is modeled incorrectly.</strong>
+The system description explicitly says <em>&quot;a person can choose more than one preferred language.&quot;</em> That means PreferredLanguage is a <strong>multivalued attribute</strong> and should be drawn as a <strong>double circle</strong>. Instead, the diagram draws <code>English</code> branching off of it the way a <em>composite</em> attribute's components branch off (like Name → First Name + Last Name from Lecture 4) — but <code>English</code> isn't a meaningful sub-component/category of PreferredLanguage the way &quot;First Name&quot; is a sub-component of &quot;Name.&quot; It's just one specific <strong>data value</strong>, not an attribute type at all. Diagrams should never show actual data values as ovals — only attribute names.
+<strong>Fix:</strong> Draw <code>PreferredLanguage</code> as a single double-circle (multivalued) oval directly connected to <code>PROFILE</code>, with no sub-ovals branching off it.</p>
+<p><strong>Problem 2 — No key attribute is identified.</strong>
+None of the three ovals (<code>FirstName</code>, <code>DateOfBirth</code>, <code>PreferredLanguage</code>) are underlined, and none of them are good key candidates anyway (none is guaranteed unique — many people share first names and birthdates). The diagram has no way to uniquely identify a specific Profile record.
+<strong>Fix:</strong> Add a proper key attribute — either a dedicated <code>ProfileID</code> (underlined), or, if Profile has a mandatory 1:1 relationship to Person, reuse <code>PersonID</code> as Profile's key.</p>
+<p><strong>Bonus watch-point:</strong> If he adds a fourth oval like <code>Age</code> to a similar diagram, remember Age should be a <strong>dashed circle</strong> (derived from DateOfBirth) — not a plain solid oval. That's the same &quot;storing Age directly&quot; trap from Q2, now shown visually instead of as an MCQ.</p>
+<p><strong>Watch for (general diagram-critique strategy):</strong> Whenever he gives you a diagram and says &quot;find the problems,&quot; check these four things in order every time:</p>
+<ol>
+<li>Is there an underlined key attribute? (If not — problem.)</li>
+<li>Does any attribute drawn as a plain oval actually need to be multivalued, composite, or derived based on the wording of the system description? (Cross-check every oval against the prose.)</li>
+<li>Are any ovals actually showing a <strong>data value</strong> instead of an <strong>attribute name</strong>? (Like &quot;English&quot; here — always wrong.)</li>
+<li>Is every required attribute from the system description actually present, or is something missing?</li>
+</ol>
+<hr>
+<hr>
+<h1>PART 2 — Parallel Practice Scenario (Same Format, New App)</h1>
+<p>Now test whether you actually internalized the reasoning above — not just this specific scenario. Same 11-question structure, different app, different specific values. Cover the answer key at the bottom and do this cold.</p>
+<h2>Scenario: ChessDaily</h2>
+<p><strong>System Description:</strong> ChessDaily is a daily chess puzzle challenge. Each calendar day publishes a single puzzle position. Every player has up to three attempts to solve that day's puzzle before the daily closing time. Results, solve streaks, and simple stats are shown to the player and kept for history. People sign up with a username and password. The system keeps a unique internal code for each player, their username, a stored password hash, the account creation time, and an active or suspended status. After sign-up, the player completes a profile with first name, middle name, last name, a short bio, date of birth, a profile picture link, and location split into city, region, and country. The player can choose more than one favorite opening (such as &quot;Sicilian Defense&quot; or &quot;Queen's Gambit&quot;) to display on their profile. The player's current skill tier is displayed in the app but is computed from their solved-puzzle history rather than stored directly. Every date has a single daily puzzle with the calendar date, the starting position (in FEN notation), the difficulty rating, the release time, and the closing time. The date uniquely identifies that daily puzzle. When a player plays, each attempt is recorded with who attempted it, which day's puzzle it belongs to, the move sequence submitted, the attempt number from one to three, the time sent, and the outcome such as solved or failed. The system also keeps a per-player daily history for streaks. Each streak entry exists only in the context of one player on one date and notes whether that date extended the streak. The running streak length displayed is computed from that history rather than fixed. The system supports Players, Admins, and PuzzleCurators as roles — an Admin can simultaneously act as both a Player and a PuzzleCurator. Players can also join PuzzleClubs: a player can join many clubs, and a club can have many members.</p>
+<h3>Questions</h3>
+<p><strong>Q1.</strong> Define two different entities from ChessDaily. For each, list its name, attributes, data types, and clearly identify the primary key (use the same format as Q1 above).</p>
+<p><strong>Q2.</strong> A developer decides to store <code>SkillTier</code> directly in the Player table instead of calculating it from solved-puzzle history. What design issue does this most likely cause?
+A. The value of SkillTier would always remain accurate automatically.
+B. It introduces redundancy and may lead to inconsistent data if not updated.
+C. It improves query performance since no calculation is needed at query time.
+D. It removes the need to track puzzle history at all.</p>
+<p><strong>Q3.</strong> Each <code>Attempt</code> is submitted by one <code>Player</code> and belongs to one <code>DailyPuzzle</code>. Which relationships correctly represent this?
+A. Player has a one-to-one relationship with Attempt; DailyPuzzle has a one-to-many relationship with Attempt.
+B. Player has a many-to-many relationship with Attempt; DailyPuzzle has a one-to-one relationship with Attempt.
+C. Player has a one-to-many relationship with DailyPuzzle; DailyPuzzle has a one-to-many relationship with Attempt.
+D. Player has a one-to-many relationship with Attempt; DailyPuzzle has a one-to-many relationship with Attempt.</p>
+<p><strong>Q4.</strong> A developer forgets to declare the foreign key from <code>Attempt</code> to <code>DailyPuzzle</code>. Later, attempts appear linked to dates for which no puzzle was ever published. Which integrity problem is this?
+A. Referential integrity violation between Attempt and DailyPuzzle
+B. Deletion anomaly caused by cascading rules between related records
+C. Transitive dependency between Attempt and Player attributes
+D. Multivalued dependency between Attempt and DailyPuzzle attributes</p>
+<p><strong>Q5.</strong> The <code>Attempt</code> entity is identified by the combination of <code>PlayerID</code>, <code>PuzzleDate</code>, and <code>AttemptNumber</code>. Why is this a composite key?
+A. Because multiple attributes together uniquely identify a record.
+B. Because it includes a foreign key and a derived attribute.
+C. Because all three attributes are multivalued.
+D. Because it removes the need for normalization.</p>
+<p><strong>Q6.</strong> An Admin can act as both a Player and a PuzzleCurator at the same time. Which ER concept best represents this?
+A. Disjoint specialization, since each user belongs to only one role at a time.
+B. Generalization, since Player and Admin merge into one higher-level entity.
+C. Weak entities, since each role depends entirely on the User entity.
+D. Overlapping specialization, since one user can belong to multiple sub-entities simultaneously.</p>
+<p><strong>Q7.</strong> The <code>Location</code> attribute in Profile (City, Region, Country) is composite. How should this be represented in the logical model?
+A. Keep Location as one text field containing City, Region, and Country together.
+B. Remove Location and its components since they aren't needed in the logical model.
+C. Replace Location with separate City, Region, and Country fields in the Profile table.
+D. Replace Location with City, Region, and Country fields calculated when needed.</p>
+<p><strong>Q8.</strong> The <code>Player</code> entity uses <code>PlayerID</code> as its primary key, but <code>Username</code> is also unique and could identify each record. What is <code>Username</code> in this case?
+A. It is a candidate key — it can uniquely identify a record but is not the primary key.
+B. It is a foreign key linking to a separate Profile entity.
+C. It is a composite key formed together with PlayerID.
+D. It is a better primary key and should replace PlayerID.</p>
+<p><strong>Q9.</strong> The designer defines <code>FavoriteOpening</code> as <code>VARCHAR(30)</code> restricted to a specific list of recognized chess opening names. What concept is being applied?
+A. Referential integrity between Player and Opening.
+B. Atomicity of the attribute to satisfy 1NF.
+C. Generalization between opening types.
+D. Definition of the domain and semantics to constrain values.</p>
+<p><strong>Q10.</strong> A Player can join many PuzzleClubs, and each PuzzleClub can have many Players. How should this be mapped to the logical model?
+A. Store PuzzleClub information as additional fields in the Player table.
+B. Combine Player and PuzzleClub into a single relational table.
+C. Store the Player primary key as a foreign key in the PuzzleClub table.
+D. Create a separate table containing the primary keys of Player and PuzzleClub as foreign keys.</p>
+<p><strong>Q11.</strong> The following diagram represents part of the Profile information in ChessDaily. Identify the modeling problems and explain how each should be corrected:</p>
+<pre><code>                    [PROFILE]
+                    /    |    \
+            (FirstName)(DateOfBirth)(FavoriteOpening)
+                                          |
+                                    (Sicilian Defense)
+</code></pre>
+<hr>
+<h3>Answer Key — Part 2</h3>
+<ul>
+<li><strong>Q1:</strong></li>
+</ul>
+<pre><code>PLAYER (PlayerID, Username, PasswordHash, CreatedAt, AccountStatus)
+    PlayerID     -&gt; int, primary key
+    Username     -&gt; varchar(50)
+    PasswordHash -&gt; varchar(255)
+    CreatedAt    -&gt; datetime
+    AccountStatus -&gt; varchar(10)   -- &#39;active&#39; or &#39;suspended&#39;
+
+DAILYPUZZLE (PuzzleDate, FENPosition, Difficulty, ReleaseTime, ClosingTime)
+    PuzzleDate    -&gt; date, primary key
+    FENPosition   -&gt; varchar(100)
+    Difficulty    -&gt; int
+    ReleaseTime   -&gt; datetime
+    ClosingTime   -&gt; datetime
+</code></pre>
+<p><em>(Same logic as the original Q1 — &quot;the date uniquely identifies that daily puzzle&quot; is the signal.)</em></p>
+<ul>
+<li><strong>Q2: B</strong> — same reasoning as original Q2: SkillTier changes as more puzzles are solved, so storing it directly creates staleness/inconsistency risk. This is the derived-attribute trap.</li>
+<li><strong>Q3: D</strong> — identical structure to original Q3: Attempt sits on the &quot;many&quot; side of both Player and DailyPuzzle.</li>
+<li><strong>Q4: A</strong> — identical structure to original Q4: an unenforced FK lets orphaned/invalid references exist — a referential integrity violation.</li>
+<li><strong>Q5: A</strong> — identical structure to original Q5: no single attribute is unique alone, but the combination is.</li>
+<li><strong>Q6: D</strong> — identical structure to original Q6: &quot;at the same time&quot; = Overlapping specialization.</li>
+<li><strong>Q7: C</strong> — identical structure to original Q7: composite attribute → flatten into separate columns, same table.</li>
+<li><strong>Q8: A</strong> — identical structure to original Q8: unique-but-not-chosen attribute = Candidate Key.</li>
+<li><strong>Q9: D</strong> — identical structure to original Q9: type + restricted value set = Domain and Semantics.</li>
+<li><strong>Q10: D</strong> — identical structure to original Q10: &quot;many X can have many Y&quot; = M:N = new junction table with both PKs as FKs.</li>
+<li><strong>Q11:</strong>
+<ul>
+<li><strong>Problem 1:</strong> <code>FavoriteOpening</code> is modeled as if composite (with &quot;Sicilian Defense&quot; branching off it like a sub-component), but the system description says a player &quot;can choose more than one favorite opening&quot; — this makes it <strong>multivalued</strong>, not composite, and &quot;Sicilian Defense&quot; is a specific data value, not an attribute name. <strong>Fix:</strong> draw <code>FavoriteOpening</code> as a double-circle (multivalued) attribute directly on <code>PROFILE</code>, with no value-oval branching off it.</li>
+<li><strong>Problem 2:</strong> No attribute is underlined, so there's no identified key — <code>FirstName</code> and <code>DateOfBirth</code> are both poor key candidates anyway (not guaranteed unique). <strong>Fix:</strong> add an underlined key attribute, such as <code>ProfileID</code>, or reuse <code>PlayerID</code> if Profile has a mandatory 1:1 link to Player.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2>If You Got the Parallel Set Right Without Needing Part 1's Explanations Open</h2>
+<p>...then you've actually learned the underlying pattern, not just memorized the Vocabularing answers — which is exactly what matters, since your professor explicitly told you he'll change the values. If anything in Part 2 tripped you up that didn't trip you up in Part 1, that's the specific concept to re-drill (go back to the matching Q# explanation in Part 1 and re-read the &quot;Watch for&quot; line) before the exam.</p>
+
+</body></html>

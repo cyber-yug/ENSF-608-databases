@@ -1,0 +1,17 @@
+feature_type_id,feature_name,category,applies_to
+1,Wheelchair Ramp,Accessibility,BOTH
+2,Elevator,Accessibility,STOP
+3,Tactile Paving,Accessibility,STOP
+4,Audio Announcements,Accessibility,BOTH
+5,Low-Floor Boarding,Accessibility,VEHICLE
+6,Priority Seating,Accessibility,VEHICLE
+7,Kneeling Suspension,Accessibility,VEHICLE
+8,Braille Signage,Accessibility,STOP
+9,Heated Shelter,Comfort,STOP
+10,Bench,Comfort,STOP
+11,Air Conditioning,Comfort,VEHICLE
+12,Security Camera,Safety,BOTH
+13,Emergency Call Box,Safety,STOP
+14,Platform Lighting,Safety,STOP
+15,Real-Time Arrival Display,Information,STOP
+16,Onboard Wi-Fi,Information,VEHICLE
